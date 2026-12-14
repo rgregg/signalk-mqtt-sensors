@@ -3,6 +3,11 @@ name: Publish to NPM
 on:
   release:
     types: [published]
+  workflow_dispatch:
+
+permissions:
+  id-token: write  # npm Trusted Publishing (OIDC); no NPM_TOKEN needed
+  contents: read
 
 jobs:
   publish:
@@ -10,23 +15,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Check out the repository code
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
 
-      # Set up Node.js
+      # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
-          cache: 'npm'
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
-      # Install dependencies and build (if needed)
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
-      # Publish to NPM
       - name: Publish to NPM
-        run: |
-          npm set "//registry.npmjs.org/:_authToken" ${{ secrets.NPM_TOKEN }}
-          npm publish
+        run: npm publish
